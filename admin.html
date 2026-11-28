@@ -1,0 +1,880 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - REXZYU Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b0b0f;
+    color: white;
+    padding: 20px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+h1 {
+    color: #ef4444;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #17171f;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #252530;
+    color: white;
+    border: 1px solid #383846;
+    border-radius: 7px;
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 7px;
+    background: #dc2626;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: #444;
+}
+
+.delete {
+    background: #991b1b;
+}
+
+.approve {
+    background: #15803d;
+}
+
+.account, .review-item {
+    background: #252530;
+    padding: 14px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+}
+
+.account img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 7px;
+    margin-bottom: 10px;
+}
+
+.account p, .review-item p {
+    color: #ccc;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+.old-price {
+    color: #999;
+    text-decoration: line-through;
+}
+
+.new-price {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.actions button {
+    flex: 1;
+}
+
+#message,
+#loginMessage {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.ok {
+    color: #4ade80;
+}
+
+.err {
+    color: #f87171;
+}
+
+.logout {
+    margin-bottom: 20px;
+    background: #444;
+}
+
+.review-stars {
+    color: #facc15;
+    font-size: 18px;
+    margin: 8px 0;
+}
+
+.review-status {
+    color: #facc15;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.review-status.approved-status {
+    color: #4ade80;
+}
+
+.review-date {
+    color: #999;
+    font-size: 12px;
+}
+
+.review-heading {
+    font-size: 16px;
+    margin: 22px 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #383846;
+}
+
+.review-empty {
+    color: #999;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+</style></head><body><div id="loginBox" class="container">
+    <div class="card">
+        <h2>Login Admin REXZYU</h2>    <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email admin" required>
+        <input type="password" id="loginPassword" placeholder="Password" required>
+
+        <button type="submit" id="loginBtn">Login</button>
+        <p id="loginMessage"></p>
+    </form>
+</div>
+
+</div><div id="adminContent" class="container" style="display:none;"><h1>REXZYU STORE</h1>
+<p class="subtitle">Dashboard Pengelolaan Stok</p>
+
+<button class="logout" onclick="logoutAdmin()">Logout Admin</button>
+
+<!-- MODERASI ULASAN -->
+<div class="card">
+    <h2>Moderasi Ulasan</h2>
+    <p class="subtitle">
+        Kelola ulasan pembeli yang masuk dan sudah ditampilkan.
+    </p>
+
+    <div id="reviewList">
+        Memuat ulasan...
+    </div>
+</div>
+
+<!-- FORM TAMBAH / EDIT -->
+<div class="card">
+    <h2>Tambah / Edit Akun</h2>
+
+    <form id="accountForm">
+        <input type="hidden" id="accountId">
+
+        <input type="text" id="name" placeholder="Nama akun" required>
+
+        <input type="number" id="original_price"
+        placeholder="Harga coret (opsional)" min="0">
+
+        <select id="game" required>
+            <option value="">Pilih game</option>
+            <option value="Free Fire">Free Fire</option>
+            <option value="Mobile Legends">Mobile Legends</option>
+        </select>
+
+        <input type="number" id="price" placeholder="Harga akun" min="0" required>
+
+        <textarea id="description" placeholder="Deskripsi akun"></textarea>
+
+        <input type="url" id="image" placeholder="Link foto akun">
+
+        <input type="number" id="stock" placeholder="Jumlah stok"
+        min="0" value="1" required>
+
+        <button type="submit" id="submitBtn">Simpan Akun</button>
+
+        <button type="button" class="secondary" id="cancelBtn" hidden>
+            Batal Edit
+        </button>
+
+        <p id="message"></p>
+    </form>
+</div>
+
+<!-- DAFTAR STOK -->
+<div class="card">
+    <h2>Daftar Stok Akun</h2>
+    <div id="accountList">Memuat data...</div>
+</div>
+
+</div><script>
+
+// ==================================
+// 1. KONFIGURASI SUPABASE
+// ==================================
+
+const SUPABASE_URL =
+"https://bwylekcinaatruypsvrs.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_2o9QW8XK9if0dDImKot75A_V9d44mht";
+
+const ADMIN_UID =
+"5c674ede-4a88-477c-bbbf-87d2c4f5cf91";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ==================================
+// 2. ELEMENT HTML
+// ==================================
+
+const loginBox = document.getElementById("loginBox");
+const adminContent = document.getElementById("adminContent");
+
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+const loginBtn = document.getElementById("loginBtn");
+
+const form = document.getElementById("accountForm");
+const accountList = document.getElementById("accountList");
+const reviewList = document.getElementById("reviewList");
+
+const message = document.getElementById("message");
+
+const submitBtn = document.getElementById("submitBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+
+
+// ==================================
+// 3. CEK HAK AKSES ADMIN
+// ==================================
+
+function isAdmin(user) {
+    return user && user.id === ADMIN_UID;
+}
+
+
+// ==================================
+// 4. LOGIN ADMIN
+// ==================================
+
+loginForm.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    loginBtn.disabled = true;
+    loginMessage.textContent = "Sedang login...";
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    loginBtn.disabled = false;
+
+    if (error) {
+        loginMessage.textContent = "Login gagal: " + error.message;
+        loginMessage.className = "err";
+        return;
+    }
+
+    if (!isAdmin(data.user)) {
+        await db.auth.signOut();
+
+        loginMessage.textContent = "Akses ditolak. Akun ini bukan admin.";
+        loginMessage.className = "err";
+        return;
+    }
+
+    loginMessage.textContent = "Login berhasil!";
+
+    showDashboard();
+
+    loadAccounts();
+    loadReviews();
+});
+
+
+// ==================================
+// 5. TAMPILKAN DASHBOARD
+// ==================================
+
+function showDashboard() {
+    loginBox.style.display = "none";
+    adminContent.style.display = "block";
+}
+
+
+// ==================================
+// 6. LOGOUT ADMIN
+// ==================================
+
+async function logoutAdmin() {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Gagal logout: " + error.message);
+        return;
+    }
+
+    adminContent.style.display = "none";
+    loginBox.style.display = "block";
+
+    loginForm.reset();
+    loginMessage.textContent = "";
+}
+
+
+// ==================================
+// 7. CEK SESSION
+// ==================================
+
+async function checkSession() {
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        loginMessage.textContent =
+            "Gagal memeriksa sesi: " + error.message;
+        return;
+    }
+
+    const session = data.session;
+
+    if (session && isAdmin(session.user)) {
+
+        showDashboard();
+
+        loadAccounts();
+        loadReviews();
+
+    } else {
+
+        if (session) {
+            await db.auth.signOut();
+        }
+
+        loginBox.style.display = "block";
+        adminContent.style.display = "none";
+    }
+}
+
+
+// ==================================
+// 8. PESAN
+// ==================================
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+}
+
+
+// ==================================
+// 9. MEMUAT DATA AKUN
+// ==================================
+
+async function loadAccounts() {
+
+    accountList.textContent = "Memuat data...";
+
+    const { data, error } = await db
+        .from("accounts")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        accountList.textContent = "Gagal memuat: " + error.message;
+        return;
+    }
+
+    accountList.innerHTML = "";
+
+    if (!data.length) {
+        accountList.textContent = "Belum ada akun.";
+        return;
+    }
+
+    data.forEach(account => {
+
+        const item = document.createElement("div");
+        item.className = "account";
+
+        if (account.image) {
+            const img = document.createElement("img");
+            img.src = account.image;
+            img.alt = account.name;
+            item.appendChild(img);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = account.name;
+        item.appendChild(title);
+
+        if (account.original_price) {
+            const oldPrice = document.createElement("p");
+            oldPrice.className = "old-price";
+            oldPrice.textContent =
+                "Rp " + Number(account.original_price).toLocaleString("id-ID");
+            item.appendChild(oldPrice);
+        }
+
+        const price = document.createElement("p");
+        price.className = "new-price";
+        price.textContent =
+            "Rp " + Number(account.price).toLocaleString("id-ID");
+        item.appendChild(price);
+
+        const info = document.createElement("p");
+        info.textContent = account.game + " | Stok: " + account.stock;
+        item.appendChild(info);
+
+        const desc = document.createElement("p");
+        desc.textContent = account.description || "-";
+        item.appendChild(desc);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "secondary";
+        editBtn.onclick = () => editAccount(account);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Hapus";
+        deleteBtn.className = "delete";
+        deleteBtn.onclick = () => deleteAccount(account.id);
+
+        actions.append(editBtn, deleteBtn);
+        item.appendChild(actions);
+
+        accountList.appendChild(item);
+    });
+}
+
+
+// ==================================
+// 10. MEMUAT SEMUA ULASAN
+// ==================================
+
+async function loadReviews() {
+
+    reviewList.textContent = "Memuat ulasan...";
+
+    const { data, error } = await db
+        .from("reviews")
+        .select(`
+            id,
+            account_id,
+            buyer_name,
+            rating,
+            comment,
+            status,
+            created_at,
+            accounts(name, game)
+        `)
+        .in("status", ["pending", "approved"])
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        reviewList.textContent =
+            "Gagal memuat ulasan: " + error.message;
+        return;
+    }
+
+    reviewList.innerHTML = "";
+
+    const pendingReviews = data.filter(
+        review => review.status === "pending"
+    );
+
+    const approvedReviews = data.filter(
+        review => review.status === "approved"
+    );
+
+    // BAGIAN PENDING
+
+    const pendingHeading = document.createElement("h3");
+    pendingHeading.className = "review-heading";
+    pendingHeading.textContent =
+        `Menunggu Persetujuan (${pendingReviews.length})`;
+
+    reviewList.appendChild(pendingHeading);
+
+    if (!pendingReviews.length) {
+
+        const empty = document.createElement("p");
+        empty.className = "review-empty";
+        empty.textContent = "Tidak ada ulasan yang menunggu persetujuan.";
+
+        reviewList.appendChild(empty);
+
+    } else {
+
+        pendingReviews.forEach(review => {
+            reviewList.appendChild(
+                createReviewItem(review, true)
+            );
+        });
+    }
+
+    // BAGIAN APPROVED
+
+    const approvedHeading = document.createElement("h3");
+    approvedHeading.className = "review-heading";
+    approvedHeading.textContent =
+        `Sudah Disetujui (${approvedReviews.length})`;
+
+    reviewList.appendChild(approvedHeading);
+
+    if (!approvedReviews.length) {
+
+        const empty = document.createElement("p");
+        empty.className = "review-empty";
+        empty.textContent = "Belum ada ulasan yang disetujui.";
+
+        reviewList.appendChild(empty);
+
+    } else {
+
+        approvedReviews.forEach(review => {
+            reviewList.appendChild(
+                createReviewItem(review, false)
+            );
+        });
+    }
+}
+
+
+// ==================================
+// 11. MEMBUAT KARTU ULASAN
+// ==================================
+
+function createReviewItem(review, canApprove) {
+
+    const item = document.createElement("div");
+    item.className = "review-item";
+
+    const buyer = document.createElement("h3");
+    buyer.textContent = review.buyer_name;
+    item.appendChild(buyer);
+
+    const product = document.createElement("p");
+    product.textContent =
+        "Produk: " +
+        (review.accounts?.name || "Produk tidak ditemukan");
+    item.appendChild(product);
+
+    const stars = document.createElement("div");
+    stars.className = "review-stars";
+    stars.textContent =
+        "★".repeat(review.rating) +
+        "☆".repeat(5 - review.rating);
+    item.appendChild(stars);
+
+    const comment = document.createElement("p");
+    comment.textContent = review.comment;
+    item.appendChild(comment);
+
+    const date = document.createElement("p");
+    date.className = "review-date";
+    date.textContent =
+        new Date(review.created_at).toLocaleString("id-ID");
+    item.appendChild(date);
+
+    const status = document.createElement("p");
+    status.className = canApprove
+        ? "review-status"
+        : "review-status approved-status";
+
+    status.textContent = canApprove
+        ? "Menunggu persetujuan"
+        : "Sudah ditampilkan di toko";
+
+    item.appendChild(status);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    // TOMBOL SETUJUI HANYA UNTUK PENDING
+
+    if (canApprove) {
+
+        const approveBtn = document.createElement("button");
+        approveBtn.className = "approve";
+        approveBtn.textContent = "Setujui";
+        approveBtn.onclick = () => approveReview(review.id);
+
+        actions.appendChild(approveBtn);
+    }
+
+    // TOMBOL HAPUS UNTUK SEMUA STATUS
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete";
+    deleteBtn.textContent = "Hapus";
+    deleteBtn.onclick = () => deleteReview(review.id);
+
+    actions.appendChild(deleteBtn);
+
+    item.appendChild(actions);
+
+    return item;
+}
+
+
+// ==================================
+// 12. SETUJUI ULASAN
+// ==================================
+
+async function approveReview(id) {
+
+    const buttons = reviewList.querySelectorAll("button");
+    buttons.forEach(button => button.disabled = true);
+
+    const { error } = await db
+        .from("reviews")
+        .update({ status: "approved" })
+        .eq("id", id)
+        .eq("status", "pending");
+
+    if (error) {
+        alert("Gagal menyetujui: " + error.message);
+        await loadReviews();
+        return;
+    }
+
+    await loadReviews();
+}
+
+
+// ==================================
+// 13. HAPUS ULASAN
+// ==================================
+
+async function deleteReview(id) {
+
+    if (!confirm("Yakin ingin menghapus ulasan ini?")) {
+        return;
+    }
+
+    const { error } = await db
+        .from("reviews")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("Gagal menghapus: " + error.message);
+        return;
+    }
+
+    await loadReviews();
+}
+
+
+// ==================================
+// 14. TAMBAH DAN EDIT AKUN
+// ==================================
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    submitBtn.disabled = true;
+
+    const id = document.getElementById("accountId").value;
+    const stock = Number(document.getElementById("stock").value);
+    const originalPrice = document.getElementById("original_price").value;
+
+    const payload = {
+
+        name: document.getElementById("name").value.trim(),
+
+        game: document.getElementById("game").value,
+
+        price: Number(document.getElementById("price").value),
+
+        original_price: originalPrice ? Number(originalPrice) : null,
+
+        description: document.getElementById("description").value.trim(),
+
+        image: document.getElementById("image").value.trim() || null,
+
+        stock: stock,
+
+        status: stock > 0 ? "tersedia" : "habis",
+
+        updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (id) {
+        result = await db
+            .from("accounts")
+            .update(payload)
+            .eq("id", id);
+    } else {
+        result = await db
+            .from("accounts")
+            .insert([payload]);
+    }
+
+    submitBtn.disabled = false;
+
+    if (result.error) {
+        showMessage("Gagal: " + result.error.message, "err");
+        return;
+    }
+
+    form.reset();
+
+    document.getElementById("accountId").value = "";
+    document.getElementById("stock").value = 1;
+
+    submitBtn.textContent = "Simpan Akun";
+    cancelBtn.hidden = true;
+
+    showMessage("Data berhasil disimpan!", "ok");
+
+    loadAccounts();
+});
+
+
+// ==================================
+// 15. EDIT AKUN
+// ==================================
+
+function editAccount(account) {
+
+    document.getElementById("accountId").value = account.id;
+    document.getElementById("name").value = account.name;
+    document.getElementById("game").value = account.game;
+    document.getElementById("price").value = account.price;
+
+    document.getElementById("original_price").value =
+        account.original_price || "";
+
+    document.getElementById("description").value =
+        account.description || "";
+
+    document.getElementById("image").value =
+        account.image || "";
+
+    document.getElementById("stock").value = account.stock;
+
+    submitBtn.textContent = "Update Akun";
+    cancelBtn.hidden = false;
+
+    showMessage("Sedang mengedit akun.", "ok");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+// ==================================
+// 16. BATAL EDIT
+// ==================================
+
+cancelBtn.addEventListener("click", function() {
+
+    form.reset();
+
+    document.getElementById("accountId").value = "";
+    document.getElementById("stock").value = 1;
+
+    submitBtn.textContent = "Simpan Akun";
+    cancelBtn.hidden = true;
+
+    showMessage("", "");
+});
+
+
+// ==================================
+// 17. HAPUS AKUN
+// ==================================
+
+async function deleteAccount(id) {
+
+    if (!confirm("Yakin ingin menghapus akun ini?")) return;
+
+    const { error } = await db
+        .from("accounts")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("Gagal menghapus: " + error.message);
+        return;
+    }
+
+    alert("Akun berhasil dihapus!");
+
+    loadAccounts();
+}
+
+
+// ==================================
+// 18. JALANKAN SAAT HALAMAN DIBUKA
+// ==================================
+
+checkSession();
+
+</script></body>
+</html>

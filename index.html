@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REXZYU STORE</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">REXZYU STORE</div>
+    <input type="search" id="searchInput" class="search-box"
+    placeholder="Cari akun FF, ML, dll...">
+</header>
+
+<main class="container">
+
+<!-- BERANDA -->
+<div id="tab-home" class="tab-panel active">
+
+    <section class="banner-wrapper" id="bannerWrapper">
+        <div class="banner-track" id="bannerTrack">
+
+            <div class="banner-slide">
+                <img src="images/banner1.jpg" alt="Banner 1">
+            </div>
+
+            <div class="banner-slide">
+                <img src="images/banner1.jpg" alt="Banner 2">
+            </div>
+
+            <div class="banner-slide">
+                <img src="images/banner1.jpg" alt="Banner 2">
+            </div>
+            </div>
+
+        <div class="banner-dots" id="bannerDots"></div>
+    </section>
+
+    <section class="trust-strip">
+
+        <div class="trust-item">
+            <img src="images/icontrxaman.jpg" alt="">
+            <span>Transaksi Aman</span>
+        </div>
+
+        <div class="trust-item">
+            <img src="images/garansi.jpg" alt="">
+            <span>Garansi Akun</span>
+        </div>
+
+        <div class="trust-item">
+            <img src="images/support.png" alt="">
+            <span>Bantuan Admin</span>
+        </div>
+
+    </section>
+
+    <section class="section-block">
+        <h2 class="section-title">Pilih kategori</h2>
+
+        <div class="category-grid" id="categoryGrid">
+
+            <button class="cat-btn active" data-cat="ALL" type="button">
+                <span class="cat-icon">☰</span>
+                <span></span>
+            </button>
+
+            <button class="cat-btn" data-cat="FREE FIRE" type="button">
+                <span class="cat-icon">
+                    <img src="images/ff.jpg" alt="">
+                </span>
+                <span></span>
+            </button>
+
+            <button class="cat-btn" data-cat="MOBILE LEGENDS" type="button">
+                <span class="cat-icon">
+                    <img src="images/ml.jpg" alt="">
+                </span>
+                <span></span>
+            </button>
+
+            <button class="cat-btn" data-cat="FLASH SALE" type="button">
+                <span class="cat-icon">
+                    <img src="images/flashsale.jpg" alt="">
+                </span>
+              <span></span>
+            </button>
+
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="catalog-header">
+            <h2 class="section-title" id="catalogTitle">Semua Akun</h2>
+            <span class="badge-sub">STOK</span>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+</div>
+
+
+<!-- SOSIAL MEDIA -->
+<div id="tab-social" class="tab-panel">
+
+    <div class="info-card">
+        <h2 class="section-title">Sosial Media Resmi</h2>
+
+        <p class="modal-desc">
+            Cek update stok akun baru, info promo, dan konten terbaru.
+        </p>
+
+        <div class="info-list">
+            <div class="info-row">
+                <span>ADMIN</span>
+                <strong>@rexzyu_store</strong>
+            </div>
+
+            <div class="info-row">
+                <span>WhatsApp Admin</span>
+                <strong>6283824512559</strong>
+            </div>
+        </div>
+
+        <a href="https://wa.me/6283824512559"
+        target="_blank" rel="noopener noreferrer" class="wa-btn">
+            Chat Admin via WhatsApp
+        </a>
+    </div>
+
+</div>
+
+
+<!-- TESTIMONI -->
+<div id="tab-testi" class="tab-panel">
+
+    <div class="info-card">
+        <h2 class="section-title">Testimoni Pembeli</h2>
+
+        <p class="modal-desc">
+            Ulasan dari pembeli REXZYU Store.
+        </p>
+
+        <div id="testiList" class="testi-list">
+            Memuat testimoni...
+        </div>
+    </div>
+
+</div>
+
+
+<!-- BANTUAN -->
+<div id="tab-help" class="tab-panel">
+
+    <div class="info-card">
+        <h2 class="section-title">Pusat Bantuan</h2>
+
+        <div class="help-list">
+
+            <div class="help-item">
+                <strong>1. Pilih akun & klik kartu</strong>
+                <p class="modal-desc">
+                    Buka detail akun yang kamu mau, lalu klik tombol Beli via WhatsApp.
+                </p>
+            </div>
+
+            <div class="help-item">
+                <strong>2. Konfirmasi stok & pembayaran</strong>
+                <p class="modal-desc">
+                    Pastikan stok masih tersedia sebelum transfer sesuai arahan admin.
+                </p>
+            </div>
+
+            <div class="help-item">
+                <strong>3. Proses pengamanan data</strong>
+                <p class="modal-desc">
+                    Setelah pembayaran dikonfirmasi, data akun diproses bersama admin.
+                </p>
+            </div>
+
+        </div>
+
+        <a href="https://wa.me/6283824512559"
+        target="_blank" rel="noopener noreferrer" class="wa-btn">
+            Hubungi Bantuan Admin
+        </a>
+    </div>
+
+</div>
+
+</main>
+
+
+<!-- NAVIGASI -->
+<nav class="bottom-nav">
+
+    <button class="nav-item active" data-tab="home" type="button">
+        <img src="images/beranda.png" alt="">
+        <span>Beranda</span>
+    </button>
+
+    <button class="nav-item" data-tab="social" type="button">
+        <img src="images/sosmed.png" alt="">
+        <span>Sosial Media</span>
+    </button>
+
+    <button class="nav-item" data-tab="testi" type="button">
+        <img src="images/ulasan.png" alt="">
+        <span>Testimoni</span>
+    </button>
+
+    <button class="nav-item" data-tab="help" type="button">
+        <img src="images/bantuan.png" alt="">
+        <span>Bantuan</span>
+    </button>
+
+</nav>
+
+
+<!-- MODAL DETAIL AKUN -->
+<div class="modal-backdrop" id="detailModal" aria-hidden="true">
+
+    <div class="modal-card">
+
+        <button class="modal-close" id="closeModal" type="button">✕</button>
+
+        <img id="modalImg" src="" alt="" class="modal-img">
+
+        <div class="modal-body">
+
+            <span id="modalCat" class="card-cat"></span>
+
+            <h3 id="modalTitle" class="modal-title"></h3>
+
+            <div class="modal-prices">
+                <span id="modalStrike" class="price-strike"></span>
+                <span id="modalPrice" class="price-now"></span>
+            </div>
+
+            <p id="modalDesc" class="modal-desc"></p>
+
+            <a id="waBuyBtn" href="#" target="_blank"
+            rel="noopener noreferrer" class="wa-btn">
+                Beli via WhatsApp
+            </a>
+
+
+            <!-- RINGKASAN RATING -->
+            <section class="review-section">
+
+                <h3>Ulasan Pembeli</h3>
+
+                <div class="rating-summary">
+                    <strong id="averageRating">0.0</strong>
+
+                    <div>
+                        <div id="averageStars" class="review-stars">☆☆☆☆☆</div>
+                        <small id="reviewCount">Belum ada ulasan</small>
+                    </div>
+                </div>
+
+
+                <!-- FORM ULASAN -->
+                <div class="review-form">
+
+                    <h4>Tulis Ulasan</h4>
+
+                    <form id="reviewForm">
+
+                        <input type="text" id="buyerName"
+                        placeholder="Nama kamu" maxlength="40" required>
+
+                        <label>Berikan rating</label>
+
+                        <div class="star-picker" id="starPicker">
+
+                            <button type="button" data-rating="1">★</button>
+                            <button type="button" data-rating="2">★</button>
+                            <button type="button" data-rating="3">★</button>
+                            <button type="button" data-rating="4">★</button>
+                            <button type="button" data-rating="5">★</button>
+
+                        </div>
+
+                        <input type="hidden" id="selectedRating" value="5">
+
+                        <textarea id="reviewComment"
+                        placeholder="Tulis pengalaman kamu..."
+                        minlength="3" maxlength="1000" required></textarea>
+
+                        <button type="submit" id="submitReview">
+                            Kirim Ulasan
+                        </button>
+
+                        <p id="reviewMessage"></p>
+
+                    </form>
+
+                </div>
+
+
+                <!-- DAFTAR ULASAN PRODUK -->
+                <div class="product-review-list" id="productReviewList">
+                    Memuat ulasan...
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
